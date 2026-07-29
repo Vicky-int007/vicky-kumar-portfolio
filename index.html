@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vicky Kumar — AI Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0D1013;
+    --bg-raised: #151A1F;
+    --bg-raised-2: #1B2129;
+    --line: #262E37;
+    --text: #E7ECEF;
+    --text-mute: #8B96A3;
+    --text-dim: #59636F;
+    --signal: #45D6C4;      /* teal — active flow */
+    --signal-dim: #1E4A46;
+    --amber: #F0AE3C;       /* amber — highlight / metric */
+    --amber-dim: #4A3B1B;
+    --radius: 3px;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono{ font-family: 'IBM Plex Mono', monospace; }
+  .display{ font-family: 'Space Grotesk', sans-serif; }
+
+  a{ color: inherit; }
+
+  ::selection{ background: var(--signal-dim); color: var(--signal); }
+
+  :focus-visible{
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position: sticky;
+    top:0;
+    z-index: 50;
+    background: rgba(13,16,19,0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .nav-id{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--text-mute);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .status-dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px var(--signal-dim);
+    flex-shrink:0;
+  }
+  nav.links{ display:flex; gap: 26px; }
+  nav.links a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-mute);
+    text-decoration:none;
+    transition: color .15s ease;
+  }
+  nav.links a:hover{ color: var(--signal); }
+
+  @media (max-width: 640px){
+    nav.links{ display:none; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 76px 0 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--signal);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width: 22px; height:1px;
+    background: var(--signal);
+  }
+  h1.name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(40px, 7vw, 68px);
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+  .role-line{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: clamp(18px, 2.6vw, 24px);
+    color: var(--text-mute);
+    margin-bottom: 28px;
+  }
+  .role-line strong{ color: var(--text); font-weight: 600; }
+
+  .contact-row{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text-mute);
+    margin-bottom: 40px;
+  }
+  .contact-row a{ text-decoration:none; }
+  .contact-row a:hover{ color: var(--signal); }
+  .contact-row span.sep{ color: var(--text-dim); }
+
+  .summary{
+    max-width: 640px;
+    color: var(--text-mute);
+    font-size: 15.5px;
+    margin-bottom: 52px;
+  }
+
+  /* ---------- PIPELINE DIAGRAM ---------- */
+  .pipeline-card{
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 26px 20px;
+    overflow-x: auto;
+  }
+  .pipeline-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  svg.pipeline{ width:100%; height:auto; display:block; min-width: 560px; }
+
+  .flow-path{
+    fill:none;
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+  .flow-dot{
+    fill: var(--signal);
+    filter: drop-shadow(0 0 4px rgba(69,214,196,0.7));
+  }
+  .flow-dot-1{ offset-path: path('M40,60 L560,60'); animation: flowmove 3.2s linear infinite; }
+  .flow-dot-2{ offset-path: path('M40,60 L560,60'); animation: flowmove 3.2s linear infinite; animation-delay: -1.6s; }
+
+  @keyframes flowmove{
+    0%{ offset-distance: 0%; opacity: 0; }
+    8%{ opacity: 1; }
+    92%{ opacity: 1; }
+    100%{ offset-distance: 100%; opacity: 0; }
+  }
+
+  .node-box{ fill: var(--bg-raised-2); stroke: var(--line); stroke-width:1.4; }
+  .node-box.active{ stroke: var(--signal); }
+  .node-label{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    fill: var(--text);
+    font-weight: 500;
+  }
+  .node-sub{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    fill: var(--text-dim);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .flow-dot-1, .flow-dot-2{ animation: none; opacity: .6; }
+  }
+
+  /* ---------- METRICS ---------- */
+  .metrics{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--line);
+    border-top:none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow:hidden;
+  }
+  .metric{
+    padding: 18px 20px;
+    border-right: 1px solid var(--line);
+    border-top: 1px solid var(--line);
+  }
+  .metric:last-child{ border-right:none; }
+  .metric-num{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--amber);
+    display:block;
+  }
+  .metric-lbl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+  }
+  @media (max-width: 640px){
+    .metrics{ grid-template-columns: repeat(2, 1fr); }
+    .metric{ border-bottom: 1px solid var(--line); }
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{ padding: 64px 0; border-bottom: 1px solid var(--line); }
+  .sec-head{
+    display:flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+  .sec-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .sec-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+  }
+  .sec-title .accent{ color: var(--signal); }
+
+  /* ---------- EXPERIENCE LOG ---------- */
+  .log-entry{
+    display:grid;
+    grid-template-columns: 150px 1fr;
+    gap: 24px;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+  }
+  .log-entry:first-child{ border-top: 1px solid var(--line); }
+  .log-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    padding-top: 4px;
+  }
+  .log-tag{
+    display:inline-block;
+    margin-top: 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    padding: 3px 7px;
+    border: 1px solid var(--signal-dim);
+    color: var(--signal);
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .log-role{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin-bottom: 2px;
+  }
+  .log-org{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text-mute);
+    margin-bottom: 16px;
+  }
+  .log-org strong{ color: var(--text-mute); font-weight: 600; }
+  ul.log-bullets{ list-style:none; }
+  ul.log-bullets li{
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 10px;
+    color: var(--text-mute);
+    font-size: 14.5px;
+  }
+  ul.log-bullets li::before{
+    content:'▸';
+    position:absolute; left:0; top:0;
+    color: var(--signal);
+    font-size: 12px;
+  }
+
+  @media (max-width: 640px){
+    .log-entry{ grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  /* ---------- STACK ---------- */
+  .stack-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px 32px;
+  }
+  .stack-group-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 12px;
+  }
+  .chip-row{ display:flex; flex-wrap: wrap; gap: 8px; }
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-mute);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 2px;
+  }
+
+  /* ---------- EDUCATION ---------- */
+  .edu-row{
+    display:flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .edu-degree{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size: 17px; }
+  .edu-school{ color: var(--text-mute); font-size: 14px; }
+  .edu-date{ font-family:'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--text-dim); }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding: 56px 0 60px; }
+  .term{
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+  }
+  .term-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    color: var(--text-mute);
+  }
+  .term-line .prompt{ color: var(--signal); margin-right: 8px; }
+  .term-line a{ color: var(--text); text-decoration:none; border-bottom: 1px dotted var(--text-dim); }
+  .term-line a:hover{ color: var(--signal); border-color: var(--signal); }
+  .foot-note{
+    margin-top: 24px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-id"><span class="status-dot"></span>vicky.kumar // open to work</div>
+    <nav class="links">
+      <a href="#pipeline">Overview</a>
+      <a href="#experience">Experience</a>
+      <a href="#stack">Stack</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" id="pipeline" style="border-bottom:none; padding-bottom:0;">
+    <div class="eyebrow mono">11 years in production data systems</div>
+    <h1 class="name display">Vicky Kumar</h1>
+    <div class="role-line">AI Data Engineer — pipelines that <strong>feed models</strong>, not just dashboards</div>
+
+    <div class="contact-row mono">
+      <span>London, UK</span>
+      <span class="sep">/</span>
+      <a href="mailto:vickyk.kumar@outlook.com">vickyk.kumar@outlook.com</a>
+      <span class="sep">/</span>
+      <a href="tel:+4407733732008">07733 732008</a>
+      <span class="sep">/</span>
+      <a href="https://linkedin.com/in/vicky-kumar-58378942" target="_blank" rel="noopener">linkedin.com/in/vicky-kumar-58378942</a>
+    </div>
+
+    <p class="summary">
+      I design and run the data infrastructure underneath AI and ML products — feature pipelines,
+      training-data workflows, RAG systems, and model-serving plumbing — across financial services,
+      media, and food-tech. Most recently building fraud-detection and knowledge-assistant
+      infrastructure at JPMorgan Chase on AWS.
+    </p>
+
+    <div class="pipeline-card">
+      <div class="pipeline-label">live system // request path, simplified</div>
+      <svg class="pipeline" viewBox="0 0 600 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a data pipeline flowing from ingest through Kafka, transform through Spark and Glue, storage in a Redshift and S3 lakehouse, to model serving on SageMaker">
+        <path class="flow-path" d="M40,60 L560,60"></path>
+
+        <!-- nodes -->
+        <g>
+          <rect class="node-box active" x="10" y="34" width="90" height="52" rx="3"></rect>
+          <text class="node-label" x="55" y="57" text-anchor="middle">INGEST</text>
+          <text class="node-sub" x="55" y="72" text-anchor="middle">Kafka · Kinesis</text>
+        </g>
+
+        <g>
+          <rect class="node-box" x="150" y="34" width="90" height="52" rx="3"></rect>
+          <text class="node-label" x="195" y="57" text-anchor="middle">TRANSFORM</text>
+          <text class="node-sub" x="195" y="72" text-anchor="middle">Spark · Glue</text>
+        </g>
+
+        <g>
+          <rect class="node-box" x="290" y="34" width="90" height="52" rx="3"></rect>
+          <text class="node-label" x="335" y="57" text-anchor="middle">STORE</text>
+          <text class="node-sub" x="335" y="72" text-anchor="middle">S3 · Redshift</text>
+        </g>
+
+        <g>
+          <rect class="node-box" x="430" y="34" width="90" height="52" rx="3"></rect>
+          <text class="node-label" x="475" y="57" text-anchor="middle">SERVE</text>
+          <text class="node-sub" x="475" y="72" text-anchor="middle">SageMaker · RAG</text>
+        </g>
+
+        <circle class="flow-dot flow-dot-1" r="4"></circle>
+        <circle class="flow-dot flow-dot-2" r="4"></circle>
+      </svg>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <span class="metric-num">10TB+</span>
+        <span class="metric-lbl mono">processed daily, JPMorgan</span>
+      </div>
+      <div class="metric">
+        <span class="metric-num">500M+</span>
+        <span class="metric-lbl mono">monthly events, WildBrain</span>
+      </div>
+      <div class="metric">
+        <span class="metric-num">20%</span>
+        <span class="metric-lbl mono">fewer fraud false-positives</span>
+      </div>
+      <div class="metric">
+        <span class="metric-num">40%</span>
+        <span class="metric-lbl mono">faster analytical queries</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <h2 class="sec-title">Deployment <span class="accent">history</span></h2>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-meta">Nov 2023 — present<div class="log-tag">current</div></div>
+      <div>
+        <div class="log-role">Senior Data Engineer &amp; AI Engineer</div>
+        <div class="log-org"><strong>JPMorgan Chase</strong> · Glasgow</div>
+        <ul class="log-bullets">
+          <li>Built end-to-end AI feature pipelines for fraud detection and credit risk models, cutting false-positive rates by 20% through better feature engineering and data quality.</li>
+          <li>Developed a RAG-based internal knowledge assistant so analysts can query financial documents and regulatory data in natural language.</li>
+          <li>Productionised models with quant and data science teams — data versioning, feature stores, and SageMaker serving infrastructure.</li>
+          <li>Designed and automated ETL/ELT pipelines processing 10TB+ of financial data daily with Glue, Lambda, Kinesis, and Step Functions.</li>
+          <li>Architected an S3 + Redshift + Glue Data Catalog lakehouse, improving governance and query performance by 40%.</li>
+          <li>Ran real-time Kafka pipelines for transaction streaming at sub-second latency, and mentored 5+ engineers on AWS, Kafka, and GraphQL.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-meta">Sep 2022 — Nov 2023</div>
+      <div>
+        <div class="log-role">Senior Data Engineer</div>
+        <div class="log-org"><strong>WildBrain</strong> · London</div>
+        <ul class="log-bullets">
+          <li>Built ML feature pipelines for a content recommendation engine, lifting viewer retention by 18%.</li>
+          <li>Engineered training-data pipelines for an NLP content-safety model, improving platform protection by 15%.</li>
+          <li>Ingested 500M+ monthly events with Airflow, Glue, and EMR, and built a real-time Kafka/Kinesis analytics platform that cut reporting latency by 60%.</li>
+          <li>Established data contracts and schema validation as part of a cross-functional data quality push.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-meta">Jan 2022 — Sep 2022</div>
+      <div>
+        <div class="log-role">Senior Data Engineer</div>
+        <div class="log-org"><strong>KBox Global</strong> · London</div>
+        <ul class="log-bullets">
+          <li>Delivered demand-forecasting models using time-series analysis, helping kitchen operators cut food waste by 22%.</li>
+          <li>Built customer segmentation pipelines with clustering analysis to support targeted marketing.</li>
+          <li>Designed a multi-layer S3 + Glue + Athena data lake for self-serve analytics, cutting ad-hoc request turnaround from days to hours.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-meta">Feb 2017 — Feb 2021</div>
+      <div>
+        <div class="log-role">Data Engineer</div>
+        <div class="log-org"><strong>Aurigo Software Technology</strong> · Bangalore</div>
+        <ul class="log-bullets">
+          <li>Built real-time Kafka and Spark Streaming pipelines for traffic and route telemetry data.</li>
+          <li>Wrote Python and SQL ingestion pipelines processing millions of records across product data sources.</li>
+          <li>Containerised data pipeline services with Docker for consistent, portable deployment.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-meta">Sep 2014 — Jan 2017</div>
+      <div>
+        <div class="log-role">Data Analytics Engineer</div>
+        <div class="log-org"><strong>Aurigo Software Technology</strong> · Bangalore</div>
+        <ul class="log-bullets">
+          <li>Built and maintained SQL-based ETL pipelines, improving data quality and accessibility.</li>
+          <li>Automated reporting workflows in Python, cutting manual workload by 25%.</li>
+          <li>Optimised complex SQL queries, reducing report generation time by 30%.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <h2 class="sec-title">The <span class="accent">stack</span></h2>
+    </div>
+
+    <div class="stack-grid">
+      <div>
+        <div class="stack-group-title">AI / ML enablement</div>
+        <div class="chip-row">
+          <span class="chip">Feature stores</span><span class="chip">Training data workflows</span>
+          <span class="chip">SageMaker serving</span><span class="chip">RAG architecture</span>
+          <span class="chip">Data drift monitoring</span><span class="chip">MLOps support</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Data science</div>
+        <div class="chip-row">
+          <span class="chip">Time-series forecasting</span><span class="chip">Segmentation</span>
+          <span class="chip">Clustering</span><span class="chip">Statistical analysis</span>
+          <span class="chip">Self-serve analytics</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">AWS</div>
+        <div class="chip-row">
+          <span class="chip">S3</span><span class="chip">Glue</span><span class="chip">Redshift</span>
+          <span class="chip">EMR</span><span class="chip">Lambda</span><span class="chip">Kinesis</span>
+          <span class="chip">ECS</span><span class="chip">DynamoDB</span><span class="chip">CloudFormation</span>
+          <span class="chip">Step Functions</span><span class="chip">Athena</span><span class="chip">RDS</span>
+          <span class="chip">SNS/SQS</span><span class="chip">IAM</span><span class="chip">CloudWatch</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Streaming &amp; events</div>
+        <div class="chip-row">
+          <span class="chip">Apache Kafka</span><span class="chip">Kafka Streams</span>
+          <span class="chip">Kafka Connect</span><span class="chip">AWS Kinesis</span>
+          <span class="chip">Event-driven architecture</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Data engineering</div>
+        <div class="chip-row">
+          <span class="chip">ETL/ELT</span><span class="chip">Data lakehouse</span>
+          <span class="chip">Data modelling</span><span class="chip">Data lineage</span>
+          <span class="chip">Data quality frameworks</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Big data</div>
+        <div class="chip-row">
+          <span class="chip">Apache Spark</span><span class="chip">PySpark</span>
+          <span class="chip">Hadoop</span><span class="chip">AWS EMR</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">APIs &amp; integration</div>
+        <div class="chip-row">
+          <span class="chip">GraphQL</span><span class="chip">REST APIs</span>
+          <span class="chip">API Gateway</span><span class="chip">Microservices</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Orchestration &amp; infra</div>
+        <div class="chip-row">
+          <span class="chip">Apache Airflow</span><span class="chip">Terraform</span>
+          <span class="chip">Docker</span><span class="chip">Kubernetes</span>
+          <span class="chip">Jenkins</span><span class="chip">Spinnaker</span><span class="chip">CI/CD</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Databases</div>
+        <div class="chip-row">
+          <span class="chip">Redshift</span><span class="chip">DynamoDB</span>
+          <span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">RDS</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Governance</div>
+        <div class="chip-row">
+          <span class="chip">Glue Data Catalog</span><span class="chip">Data lineage</span>
+          <span class="chip">GDPR compliance</span><span class="chip">Data observability</span>
+          <span class="chip">Access control</span>
+        </div>
+      </div>
+      <div>
+        <div class="stack-group-title">Languages</div>
+        <div class="chip-row">
+          <span class="chip">Python</span><span class="chip">SQL</span>
+          <span class="chip">PySpark</span><span class="chip">Bash</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <h2 class="sec-title">Education</h2>
+    </div>
+    <div class="edu-row">
+      <div>
+        <div class="edu-degree">MSc in Data Science</div>
+        <div class="edu-school">University of East Anglia, Norwich, UK</div>
+      </div>
+      <div class="edu-date">2022</div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="term">
+      <div class="term-line"><span class="prompt">$</span> contact --engineer vicky-kumar</div>
+      <div class="term-line">email    <a href="mailto:vickyk.kumar@outlook.com">vickyk.kumar@outlook.com</a></div>
+      <div class="term-line">phone    <a href="tel:+4407733732008">07733 732008</a></div>
+      <div class="term-line">linkedin <a href="https://linkedin.com/in/vicky-kumar-58378942" target="_blank" rel="noopener">linkedin.com/in/vicky-kumar-58378942</a></div>
+      <div class="term-line">location London, United Kingdom</div>
+    </div>
+    <div class="foot-note">© 2026 Vicky Kumar — built from 11 years of production data pipelines.</div>
+  </div>
+</footer>
+
+</body>
+</html>
